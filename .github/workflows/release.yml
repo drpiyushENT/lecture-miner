@@ -1,0 +1,62 @@
+name: Test and build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: false
+      - name: Install what the app installs on first start
+        run: |
+          python - <<'PY'
+          import re, subprocess, sys
+          pk = eval(re.search(r"PK = (\[.*?\])", open("app/setup_and_run.py", encoding="utf-8").read())[1])
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *pk])
+          PY
+      - name: Run the app's own tests on Windows
+        env:
+          PYTHONUTF8: "1"
+        run: python -B -W ignore app/selftest.py
+      - name: Pack the app and build the installer
+        run: |
+          python - <<'PY'
+          import os, zipfile
+          with zipfile.ZipFile("installer/app.zip", "w", zipfile.ZIP_DEFLATED) as z:
+              for d, ds, fs in os.walk("app"):
+                  ds[:] = sorted(x for x in ds if x != "__pycache__")
+                  for f in sorted(fs):
+                      if f == "Self-test result.txt": continue
+                      p = os.path.join(d, f); z.write(p, "Lecture Miner/" + os.path.relpath(p, "app").replace(os.sep, "/"))
+          PY
+          V=$(python -c "import re;print(re.search(r'VERSION = .(.+?).$', open('app/miner/__init__.py').read().strip())[1])")
+          grep -q "\"$V\"" installer/main_windows.go
+          echo "V=$V" >> "$GITHUB_ENV"
+          cd installer && go test ./... && go build -trimpath -ldflags "-s -w -H=windowsgui" -o "../Lecture-Miner-Setup-$V.exe" .
+          cd .. && sha256sum "Lecture-Miner-Setup-$V.exe" | tee SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: |
+            Lecture-Miner-Setup-*.exe
+            SHA256.txt
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" Lecture-Miner-Setup-*.exe SHA256.txt --clobber || gh release create "$GITHUB_REF_NAME" Lecture-Miner-Setup-*.exe SHA256.txt --title "Lecture Miner $V" --notes-file docs/release-notes.md
