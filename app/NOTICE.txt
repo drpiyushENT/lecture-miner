@@ -1,0 +1,30 @@
+Lecture Miner 1.0
+Copyright (C) 2026 Dr Piyush (#ENTwithPiyush). Built with Claude. Free software under the GNU General Public License, version 3 (miner/medical-LICENSE.txt). You may use, share and change it under that licence. No warranty of any kind.
+
+READ THIS FIRST
+- This is an early version, earlier builds were used by its author on one laptop (Windows 11, Intel Core Ultra). It may not work on yours.
+- It is a study aid, not a medical device. Transcripts and notes contain errors. Never rely on them for patient care.
+  Check every number, side and dose against the original recording and a textbook.
+- Do not process recordings that identify a patient unless you have consent and your institution allows it.
+- Lectures belong to their teachers. Use what you extract for your own study; ask before sharing their slides or clips.
+- It does not download videos from YouTube or any other site.
+- Optional cloud AI uses your own API key, sends transcript and slide text to the provider you choose, and is billed to you.
+
+WHAT IT DOWNLOADS ON FIRST START (from their own publishers, under their own licences)
+- Python packages from PyPI: OpenVINO and OpenVINO GenAI (Apache-2.0), sherpa-onnx (Apache-2.0), RapidOCR (Apache-2.0),
+  OpenCV (Apache-2.0), fpdf2 (LGPL-3.0), imageio-ffmpeg (BSD-2-Clause; bundles FFmpeg), NumPy (BSD-3-Clause), Pillow (MIT-CMU).
+- OpenAI Whisper weights in OpenVINO format, from Hugging Face (MIT).
+- NVIDIA Parakeet, converted for sherpa-onnx (CC-BY-4.0). Optional; you choose to download it.
+- Google MedASR, converted for sherpa-onnx. Optional; the app asks you to accept Google's Health AI Developer Foundations terms first.
+- PP-OCR text recognition models used by RapidOCR (Apache-2.0).
+Included in this package: YuNet face detector from OpenCV Zoo (MIT; see miner/other-LICENSES.txt); an English word list (MIT; see miner/english-LICENSE.txt);
+a medical word list, miner/medical.txt.gz, from github.com/glutanimate/wordlist-medicalterms-en (OpenMedSpel by e-MedTools and Raj&Co-Med-Spel-Chek),
+GNU GPL v3 (full text in miner/medical-LICENSE.txt). The list is plain text in a gzip file. The Windows installer contains the Go runtime
+(BSD-3-Clause; see miner/other-LICENSES.txt). The demo lecture and sample.wav were made for this app: original script and drawings,
+spoken by the "ljspeech" computer voice (trained on the public-domain LJ Speech recordings). The demo lecture is CC BY 4.0, Dr Piyush. The complete source of Lecture Miner is the program folder itself.
+
+Licence names above are given in good faith; each publisher's own licence text governs.
+
+NAMES
+Whisper, OpenAI, NVIDIA, Google, Gemini, Claude, Ollama, YouTube, Windows and other names belong to their owners. They are used only to say what the app works with.
+Lecture Miner is an independent project and is not connected with, or approved by, any of them.
