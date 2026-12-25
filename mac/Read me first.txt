@@ -1,0 +1,25 @@
+LECTURE MINER 1.0 FOR MAC
+
+Needs a Mac with an Apple chip (M1 or newer) and macOS 15 or newer. Intel Macs are not supported.
+
+INSTALL
+1. Drag Lecture Miner onto the Applications folder in this window.
+2. Open Lecture Miner from Applications.
+3. Your Mac will say it could not verify the app. This is expected: the app is free and is not registered with Apple. Press Done.
+4. Open System Settings > Privacy & Security, scroll down, and press Open Anyway beside Lecture Miner. Confirm with your password.
+   You do this once. If your Mac is managed by a hospital or university and blocks it, leave it blocked.
+5. The first start downloads about 300 MB. Your browser then opens and asks which speech engines you want.
+
+USE
+Drop in a lecture video, wait, then press Download. Keep the Lecture Miner app open while it works. Quit it from the menu bar when you are done.
+
+REMOVE
+Quit the app, then move these to the Bin:
+  Applications > Lecture Miner
+  the folder  ~/Library/Application Support/LectureMiner  (in Finder: Go > Go to Folder)
+Your lectures are in "Lecture Miner Library" in your home folder. They stay until you delete them.
+
+It is a study aid, not a medical device. It makes mistakes. Check every number, side and dose against the recording.
+Do not load recordings that identify a patient unless you have consent.
+
+Free software, GNU GPL v3. Source: https://github.com/drpiyushENT/lecture-miner
