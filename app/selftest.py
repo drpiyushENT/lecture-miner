@@ -15,7 +15,7 @@ def main():
     head = [f"Lecture Miner {VERSION} self-test: {'PASS' if ok else 'FAIL'}", f"Tests run {r.testsRun}, failed {len(r.failures)}, errors {len(r.errors)}, skipped {len(r.skipped)}, {time.time() - t:.0f} seconds",
             f"When: {time.strftime('%Y-%m-%d %H:%M:%S %z')}", f"System: {platform.platform()} | {platform.machine()}", f"Python: {sys.version.split()[0]} at {sys.executable}", f"Program folder: {APP}", f"Program files fingerprint: {h.hexdigest()}", "Your lecture library was not opened.", ""]
     text = "\n".join(head) + out.getvalue()
-    for d in (APP, tempfile.gettempdir()):
+    for d in ((APP, tempfile.gettempdir()) if sys.platform != "darwin" else (os.path.expanduser("~/Library/Logs"), tempfile.gettempdir())):  # on a Mac, writing inside the app would break its seal
         try:
             p = os.path.join(d, "Self-test result.txt"); open(p, "w", encoding="utf-8").write(text); break
         except OSError: p = None
