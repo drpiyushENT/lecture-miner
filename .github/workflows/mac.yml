@@ -51,12 +51,20 @@ jobs:
           for i in $(seq 1 180); do curl -fs http://127.0.0.1:8765/api/state >/dev/null && break; sleep 4; done
           curl -fs http://127.0.0.1:8765/api/state >/dev/null || { cat "$HOME/Library/Logs/Lecture Miner.log"; exit 1; }
           echo "First start took $(( $(date +%s) - S )) s" | tee -a "$OUT/system.txt"; sleep 5; screencapture -x "$OUT/running.png" || true; sleep 15; screencapture -x "$OUT/running-later.png" || true
+      - name: Setup page in real Safari
+        run: |
+          python3 -m venv /tmp/pw; /tmp/pw/bin/pip -q install playwright selenium; sudo safaridriver --enable
+          /tmp/pw/bin/python mac/ci_safari.py setup 2>&1 | tee "$OUT/safari.txt"; exit ${PIPESTATUS[0]}
       - name: Turn the demo lecture into notes
+        if: "!cancelled()"
         run: python3 mac/ci_test.py 2>&1 | tee "$OUT/lecture.txt"; exit ${PIPESTATUS[0]}
       - name: Use the page in Safari's engine
         run: |
-          python3 -m venv /tmp/pw; /tmp/pw/bin/pip -q install playwright; /tmp/pw/bin/playwright install webkit >/dev/null
+          /tmp/pw/bin/playwright install webkit >/dev/null
           /tmp/pw/bin/python mac/ci_browser.py 2>&1 | tee "$OUT/browser.txt"; exit ${PIPESTATUS[0]}
+      - name: Finished lecture in real Safari
+        if: "!cancelled()"
+        run: /tmp/pw/bin/python mac/ci_safari.py lecture 2>&1 | tee -a "$OUT/safari.txt"; exit ${PIPESTATUS[0]}
       - name: Run the app's own tests with the engine it installed
         if: "!cancelled()"
         run: |
