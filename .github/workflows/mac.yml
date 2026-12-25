@@ -3,11 +3,6 @@ on:
   push:
     branches: [main, "mac-**", "!mac-results"]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the Mac download when every test has passed
-        type: boolean
-        default: false
 concurrency:
   group: mac-${{ github.ref }}
   cancel-in-progress: true
@@ -15,7 +10,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel  # makes the Apple-chip app too, and is easier to get than an Apple-chip runner
     steps:
       - uses: actions/checkout@v4
       - run: bash mac/build.sh
@@ -115,7 +110,8 @@ jobs:
           cd r; git init -q -b mac-results; git config user.name ci; git config user.email ci@users.noreply.github.com
           git add -A; git commit -qm "Results of run $GITHUB_RUN_ID"; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" mac-results
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    # Runs only when every test above has passed, and only once for each version.
+    if: github.ref == 'refs/heads/main'
     needs: try
     runs-on: ubuntu-latest
     permissions:
@@ -130,4 +126,5 @@ jobs:
         # Not marked "latest": the Windows page keeps that place, so links to it go on working.
         run: |
           V=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' app/miner/__init__.py)
+          if gh release view "mac-$V" >/dev/null 2>&1; then echo "mac-$V is already out"; exit 0; fi
           gh release create "mac-$V" Lecture-Miner-*-Mac.dmg SHA256-Mac.txt --target "$GITHUB_SHA" --latest=false --title "Lecture Miner $V for Mac" --notes-file docs/release-notes-mac.md
