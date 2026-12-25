@@ -111,7 +111,7 @@ jobs:
           git add -A; git commit -qm "Results of run $GITHUB_RUN_ID"; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" mac-results
   publish:
     # Runs only when every test above has passed, and only once for each version.
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/mac-app'
     needs: try
     runs-on: ubuntu-latest
     permissions:
