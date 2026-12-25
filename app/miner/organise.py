@@ -182,7 +182,7 @@ def draw(path, shapes, out):
             (a, b), (e, f) = p[0], p[-1]; d.line([(a, b), (e, f)], fill=c, width=w); t = math.atan2(f - b, e - a); L = max(12, w * 5); d.polygon([(e, f)] + [(e - L * math.cos(t + k), f - L * math.sin(t + k)) for k in (.45, -.45)], fill=c)
         else:
             size = max(14, int(s["w"] * W * 7)); font = None
-            for n in ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"):
+            for n in ("segoeui.ttf", "arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf", "DejaVuSans.ttf"):
                 try: font = ImageFont.truetype(n, size); break
                 except OSError: pass
             d.multiline_text(p[0], s["s"], fill=c, font=font or ImageFont.load_default(size))

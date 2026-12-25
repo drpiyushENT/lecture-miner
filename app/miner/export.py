@@ -49,8 +49,8 @@ def layout(it, vis, lec, clean, parts, path):
     if "quiz" in parts and lec and lec["cards"]: add("page"); add("h2", "Questions and answers"); [add("qa", c["q"], c["t"], c["a"]) for c in lec["cards"]]
     return out
 def _font(p):
-    w = os.path.join(os.environ.get("WINDIR", "C:\\Windows"), "Fonts"); d = "/usr/share/fonts/truetype/dejavu"
-    for a, b in ((os.path.join(w, "segoeui.ttf"), os.path.join(w, "segoeuib.ttf")), (os.path.join(w, "arial.ttf"), os.path.join(w, "arialbd.ttf")), (d + "/DejaVuSans.ttf", d + "/DejaVuSans-Bold.ttf")):
+    w = os.path.join(os.environ.get("WINDIR", "C:\\Windows"), "Fonts"); d = "/usr/share/fonts/truetype/dejavu"; m = "/System/Library/Fonts/Supplemental"
+    for a, b in ((os.path.join(w, "segoeui.ttf"), os.path.join(w, "segoeuib.ttf")), (os.path.join(w, "arial.ttf"), os.path.join(w, "arialbd.ttf")), (m + "/Arial.ttf", m + "/Arial Bold.ttf"), (d + "/DejaVuSans.ttf", d + "/DejaVuSans-Bold.ttf")):
         if os.path.exists(a) and os.path.exists(b): p.add_font("T", "", a); p.add_font("T", "B", b); return "T", lambda t: t
     return "Helvetica", lambda t: t.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"').replace("\u2013", "-").replace("\u2014", "-").replace("\u2026", "...").encode("latin-1", "replace").decode("latin-1")
 def pdf(rows, title):

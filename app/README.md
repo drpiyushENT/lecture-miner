@@ -1,5 +1,7 @@
 # Lecture Miner 1.0
 
+*On a Mac, open the Lecture Miner app instead of the .cmd files below. Its engine is in `~/Library/Application Support/LectureMiner`, its log in `~/Library/Logs`, and **Check this copy** in its menu runs the self-test. Everything else is the same.*
+
 **First public release, used so far by its author on one laptop. A study aid, not a medical device. Read NOTICE.txt before use.**
 
 Turns lecture, workshop and surgical videos into a transcript, every slide, scan and surgical clip, a notebook you can write and draw in, complete structured notes and draft posts, on your own laptop.

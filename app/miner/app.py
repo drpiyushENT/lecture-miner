@@ -66,6 +66,12 @@ class Miner:
         if sys.platform == "win32":
             try: ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if on else 0x80000000)
             except Exception: pass
+        elif sys.platform == "darwin":
+            c = getattr(s, "_caf", None); s._caf = None
+            if c: c.terminate(); c.wait()
+            if on:
+                try: s._caf = subprocess.Popen(["/usr/bin/caffeinate", "-i", "-w", str(os.getpid())])
+                except OSError: pass
     def loop(s):
         while not s.stop:
             r = s.st.q("SELECT id FROM item WHERE status='queued' AND hidden=0 ORDER BY added LIMIT 1")
@@ -582,7 +588,7 @@ def make_handler(m, port):
                 if u.path == "/": return s.out(open(ui, "rb").read(), "text/html; charset=utf-8", extra=[("Referrer-Policy", "strict-origin-when-cross-origin"), ("Content-Security-Policy", "default-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com; script-src 'self' 'unsafe-inline' https://www.youtube.com;  img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'")])
                 if u.path == "/api/state":
                     md, mk = m.model_dir()
-                    return s.out({"app": "lecture-miner", "version": VERSION, "items": m.st.q("SELECT id,title,credit,status,msg,dur,pos,video,device,speed,added,found,url,(SELECT file FROM visual v JOIN item i ON i.id=v.item WHERE v.item=item.id AND v.hidden=0 AND v.kind!='speaker' ORDER BY v.kind!='slide',v.start<i.dur*0.04,v.start LIMIT 1) AS cover,(SELECT count(*) FROM visual v WHERE v.item=item.id AND v.hidden=0 AND v.kind IN ('slide','image')) AS nslides,(SELECT engine FROM lecnote l WHERE l.item=item.id) AS writer FROM item WHERE hidden=0 ORDER BY added DESC"), "current": m.cur, "stage": m.stage, "model": mk, "root": m.root, "inbox": m.inbox, "download": m.dl, "job": m.job, "paused": m.st.get("paused", False), "ai": m.ai_state(), "welcome": not m.st.get("welcomed") and not m.st.q("SELECT 1 FROM item LIMIT 1"), "nbin": len(m.st.q("SELECT 1 FROM item WHERE hidden=1")), "dl": m.st.get("dl", {})})
+                    return s.out({"app": "lecture-miner", "version": VERSION, "mac": sys.platform == "darwin", "items": m.st.q("SELECT id,title,credit,status,msg,dur,pos,video,device,speed,added,found,url,(SELECT file FROM visual v JOIN item i ON i.id=v.item WHERE v.item=item.id AND v.hidden=0 AND v.kind!='speaker' ORDER BY v.kind!='slide',v.start<i.dur*0.04,v.start LIMIT 1) AS cover,(SELECT count(*) FROM visual v WHERE v.item=item.id AND v.hidden=0 AND v.kind IN ('slide','image')) AS nslides,(SELECT engine FROM lecnote l WHERE l.item=item.id) AS writer FROM item WHERE hidden=0 ORDER BY added DESC"), "current": m.cur, "stage": m.stage, "model": mk, "root": m.root, "inbox": m.inbox, "download": m.dl, "job": m.job, "paused": m.st.get("paused", False), "ai": m.ai_state(), "welcome": not m.st.get("welcomed") and not m.st.q("SELECT 1 FROM item LIMIT 1"), "nbin": len(m.st.q("SELECT 1 FROM item WHERE hidden=1")), "dl": m.st.get("dl", {})})
                 if u.path == "/api/setup":
                     return s.out({"devices": m.devices(), "writers": llm.models(), "bench": m.bench if m.bench["state"] != "idle" else dict(m.st.get("bench", {"rows": []}), state="saved"), "cloud": {"have": C.has(m.root), "set": m.st.get("cloud", {}), "all": [{"key": k, "name": v["name"], "url": v["keys"]} for k, v in C.P.items()]}, "specialties": list(SP.S), "listeners": [{"key": k, "name": v["name"], "ready": models.listener_ready(m.root, k), "terms": v["terms"], "accept": v["accept"], "mb": round(v["size"] / 1e6)} for k, v in models.LISTENERS.items()], "choices": [{"key": k, "name": v[1], "mb": v[2], "ready": models.ready(m.root, k)} for k, v in models.CHOICES.items()], "settings": {k: m.st.get(k, d) for k, d in (("model", "small"), ("device", "AUTO"), ("lang", "en"), ("hints", True), ("second", True), ("watch", ""), ("autofolder", True))}})
                 if u.path == "/api/bin": return s.out(m.bin())
@@ -681,6 +687,7 @@ def make_handler(m, port):
                 if a == "reveal":
                     p = os.path.join(m.root, "Organised") if b.get("what") == "organised" else m.inbox if b.get("what") == "inbox" else os.path.join(m.st.dir(id), "clips") if it else m.root
                     if sys.platform == "win32": os.startfile(p)
+                    elif sys.platform == "darwin": subprocess.run(["/usr/bin/open", p])
                     return s.out({"path": p})
                 if a == "quit":
                     s.out({}); m.stop = True

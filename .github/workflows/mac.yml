@@ -1,0 +1,130 @@
+name: Mac app
+on:
+  push:
+    branches: [main, "mac-**", "!mac-results"]
+  workflow_dispatch:
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15-intel  # makes the Apple-chip app too, and is easier to get than an Apple-chip runner
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash mac/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: |
+            Lecture-Miner-*-Mac.dmg
+            SHA256-Mac.txt
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      OUT: ${{ github.workspace }}/result
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
+      - name: Install from the disk image and open it like a user
+        run: |
+          mkdir -p "$OUT"; { sw_vers; sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; } | tee "$OUT/system.txt"
+          hdiutil attach Lecture-Miner-*-Mac.dmg -nobrowse
+          ditto "/Volumes/Lecture Miner/Lecture Miner.app" "/Applications/Lecture Miner.app"
+          hdiutil detach "/Volumes/Lecture Miner"
+          codesign --verify --deep --strict "/Applications/Lecture Miner.app"
+          S=$(date +%s); open -a "/Applications/Lecture Miner.app"; sleep 6; screencapture -x "$OUT/first-start.png" || true
+          for i in $(seq 1 180); do curl -fs http://127.0.0.1:8765/api/state >/dev/null && break; sleep 4; done
+          curl -fs http://127.0.0.1:8765/api/state >/dev/null || { cat "$HOME/Library/Logs/Lecture Miner.log"; exit 1; }
+          echo "First start took $(( $(date +%s) - S )) s" | tee -a "$OUT/system.txt"; sleep 5; screencapture -x "$OUT/running.png" || true; sleep 15; screencapture -x "$OUT/running-later.png" || true
+          open -a Safari https://example.com; sleep 8; screencapture -x "$OUT/safari-other-site.png" || true
+          open -a Safari http://127.0.0.1:8765/; sleep 8; screencapture -x "$OUT/safari-back.png" || true
+      - name: Setup page in real Safari
+        run: |
+          python3 -m venv /tmp/pw; /tmp/pw/bin/pip -q install playwright selenium; sudo safaridriver --enable; pkill -x Safari; sleep 3
+          /tmp/pw/bin/python mac/ci_safari.py setup 2>&1 | tee "$OUT/safari.txt"; exit ${PIPESTATUS[0]}
+      - name: Turn the demo lecture into notes
+        if: "!cancelled()"
+        run: python3 mac/ci_test.py 2>&1 | tee "$OUT/lecture.txt"; exit ${PIPESTATUS[0]}
+      - name: Use the page in Safari's engine
+        if: "!cancelled()"
+        run: |
+          /tmp/pw/bin/playwright install webkit >/dev/null
+          /tmp/pw/bin/python mac/ci_browser.py 2>&1 | tee "$OUT/browser.txt"; exit ${PIPESTATUS[0]}
+      - name: Finished lecture in real Safari
+        if: "!cancelled()"
+        run: pkill -x Safari; sleep 3; /tmp/pw/bin/python mac/ci_safari.py lecture 2>&1 | tee -a "$OUT/safari.txt"; exit ${PIPESTATUS[0]}
+      - name: Run the app's own tests with the engine it installed
+        if: "!cancelled()"
+        run: |
+          cd "/Applications/Lecture Miner.app/Contents/Resources/app"
+          "$HOME/Library/Application Support/LectureMiner/env/bin/python" -B -W ignore selftest.py | tee "$OUT/selftest.txt"; exit ${PIPESTATUS[0]}
+      - name: Quit, check nothing is left running, open again
+        if: "!cancelled()"
+        run: |
+          set -x
+          osascript -e 'quit app "Lecture Miner"'; sleep 5
+          ! curl -fs -m 2 http://127.0.0.1:8765/api/state
+          ! pgrep -fl miner.app
+          ! pgrep -x caffeinate
+          codesign --verify --deep --strict "/Applications/Lecture Miner.app"
+          S=$(date +%s); open -a "/Applications/Lecture Miner.app"
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8765/api/state | grep -q '"done"' && break; sleep 1; done
+          curl -fs http://127.0.0.1:8765/api/state | grep -q '"done"'
+          echo "Second start took $(( $(date +%s) - S )) s; the library was still there" | tee -a "$OUT/system.txt"
+          pkill -9 -f 'miner.app'; sleep 3; screencapture -x "$OUT/after-a-crash.png" || true
+          osascript -e 'quit app "Lecture Miner"'
+      - name: Keep the log
+        if: always()
+        run: |
+          cp "$HOME/Library/Logs/Lecture Miner.log" "$HOME/Library/Logs/Self-test result.txt" "$HOME/Lecture Miner Library/engine.log" "$OUT/" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.os }}
+          path: result
+  results:
+    # On a trial branch, the evidence goes to a side branch so it can be looked at.
+    if: "!cancelled() && startsWith(github.ref, 'refs/heads/mac-')"
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: r
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd r; git init -q -b mac-results; git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm "Results of run $GITHUB_RUN_ID"; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" mac-results
+  publish:
+    # Runs only when every test above has passed, and only once for each version.
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/mac-app'
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        # Not marked "latest": the Windows page keeps that place, so links to it go on working.
+        run: |
+          V=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' app/miner/__init__.py)
+          if gh release view "mac-$V" >/dev/null 2>&1; then echo "mac-$V is already out"; exit 0; fi
+          gh release create "mac-$V" Lecture-Miner-*-Mac.dmg SHA256-Mac.txt --target "$GITHUB_SHA" --latest=false --title "Lecture Miner $V for Mac" --notes-file docs/release-notes-mac.md

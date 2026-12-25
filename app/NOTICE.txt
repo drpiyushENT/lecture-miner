@@ -17,6 +17,7 @@ WHAT IT DOWNLOADS ON FIRST START (from their own publishers, under their own lic
 - NVIDIA Parakeet, converted for sherpa-onnx (CC-BY-4.0). Optional; you choose to download it.
 - Google MedASR, converted for sherpa-onnx. Optional; the app asks you to accept Google's Health AI Developer Foundations terms first.
 - PP-OCR text recognition models used by RapidOCR (Apache-2.0).
+- On a Mac only: Python 3.12 (PSF-2.0), built by the python-build-standalone project; its licence files come with the download.
 Included in this package: YuNet face detector from OpenCV Zoo (MIT; see miner/other-LICENSES.txt); an English word list (MIT; see miner/english-LICENSE.txt);
 a medical word list, miner/medical.txt.gz, from github.com/glutanimate/wordlist-medicalterms-en (OpenMedSpel by e-MedTools and Raj&Co-Med-Spel-Chek),
 GNU GPL v3 (full text in miner/medical-LICENSE.txt). The list is plain text in a gzip file. The Windows installer contains the Go runtime

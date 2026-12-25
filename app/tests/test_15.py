@@ -63,7 +63,8 @@ class Five(unittest.TestCase):
         id = s.lecture(); s.assertEqual(s.press(id)["state"], "done")
         for f in os.listdir(s.m.root):
             f = os.path.join(s.m.root, f)
-            if os.path.isfile(f) and os.name == "nt": s.assertNotIn(b"sk-x", open(f, "rb").read())
+            if os.path.isfile(f) and sys.platform in ("win32", "darwin"):
+                b = open(f, "rb").read(); s.assertNotIn(b"sk-x", b); s.assertNotIn(b"c2st", b)  # neither plain nor base64
         s.assertNotIn("sk-x", json.dumps([s.r("state")[1], s.r("setup")[1]]))
     def test_setup_installs_one_after_another(s):
         import miner.models as M; got = []
