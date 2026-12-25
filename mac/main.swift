@@ -88,7 +88,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
     func buttons(open o: Bool, retry r: Bool, log l: Bool, bar b: Bool) { DispatchQueue.main.async { [self] in open.isHidden = !o; retry.isHidden = !r; log.isHidden = !l; bar.isHidden = !b } }
-    func fail(_ why: String) { if quitting { return }; ready = false; note("STOPPED: " + why); show("Lecture Miner could not start", why); buttons(open: false, retry: true, log: true, bar: false); DispatchQueue.main.async { self.window.makeKeyAndOrderFront(nil) } }
+    func fail(_ why: String) { if quitting { return }; ready = false; note("STOPPED: " + why); show("Lecture Miner could not start", why); buttons(open: false, retry: true, log: true, bar: false); DispatchQueue.main.async { self.window.makeKeyAndOrderFront(nil); NSApp.requestUserAttention(.criticalRequest) } }
 
     func note(_ s: String) {
         if !FileManager.default.fileExists(atPath: logFile.path) { try? FileManager.default.createDirectory(at: logFile.deletingLastPathComponent(), withIntermediateDirectories: true); FileManager.default.createFile(atPath: logFile.path, contents: nil) }
