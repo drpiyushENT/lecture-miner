@@ -162,7 +162,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let p = try process(base.appendingPathComponent("env/bin/python"), ["-B", "-m", "miner.app"], line: nil)
         lock.lock(); server = p; lock.unlock()
         for _ in 0..<240 {
-            if state() { up(); p.waitUntilExit(); if !quitting { fail("The program stopped (code \(p.terminationStatus)). Your library is safe and unfinished lectures carry on where they left off.") }; return }
+            if state() { _ = ask("api/setup", wait: 60); up(); p.waitUntilExit(); if !quitting { fail("The program stopped (code \(p.terminationStatus)). Your library is safe and unfinished lectures carry on where they left off.") }; return }
             if !p.isRunning { throw Problem(text: "The program closed while starting. Another program may be using its address (port \(port)). The log has the details.") }
             usleep(250_000)
         }
@@ -171,13 +171,15 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func up() { ready = true; show("Lecture Miner is running", "It is open in your browser. Keep this app open while it works. Quit it here when you are done; unfinished lectures carry on next time."); buttons(open: true, retry: false, log: false, bar: false); DispatchQueue.main.async { self.openSite() } }
 
     /// One short request to the program on this Mac. True if it is Lecture Miner that answered.
-    func state(quit: Bool = false) -> Bool {
-        var r = URLRequest(url: site.appendingPathComponent(quit ? "api/quit" : "api/state"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 2)
+    func state(quit: Bool = false) -> Bool { ask(quit ? "api/quit" : "api/state", quit: quit) }
+    /// "api/setup" makes the engine look for its chips. That is slow the first time, so it is done before the browser opens on an empty page.
+    func ask(_ path: String, quit: Bool = false, wait: Double = 2) -> Bool {
+        var r = URLRequest(url: site.appendingPathComponent(path), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: wait)
         if quit { r.httpMethod = "POST"; r.httpBody = Data("{}".utf8); r.setValue("1", forHTTPHeaderField: "X-Lecture-Miner") }
         let c = URLSessionConfiguration.ephemeral; c.connectionProxyDictionary = [:]
         let s = URLSession(configuration: c), w = DispatchSemaphore(value: 0); var ok = false
         s.dataTask(with: r) { d, x, _ in ok = (x as? HTTPURLResponse)?.statusCode == 200 && (quit || String(decoding: d ?? Data(), as: UTF8.self).contains("\"lecture-miner\"")); w.signal() }.resume()
-        _ = w.wait(timeout: .now() + 3); s.invalidateAndCancel(); return ok
+        _ = w.wait(timeout: .now() + wait + 1); s.invalidateAndCancel(); return ok
     }
     @objc func openSite() { if ready { NSWorkspace.shared.open(site) } }
     @objc func showLog() { note(""); NSWorkspace.shared.open(logFile) }
