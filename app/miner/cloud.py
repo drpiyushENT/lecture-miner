@@ -7,7 +7,29 @@ P = {"claude": {"name": "Claude (Anthropic)", "base": "https://api.anthropic.com
      "gemini": {"name": "Gemini (Google)", "base": "https://generativelanguage.googleapis.com", "keys": "https://aistudio.google.com/apikey"}}
 class CloudError(Exception): pass
 class ReplyError(CloudError): """The provider answered, but not with usable JSON: that part is skipped, the rest goes on."""
-# ---- key storage: encrypted for this Windows user with DPAPI; owner-only file elsewhere
+# ---- key storage: encrypted for this Windows user with DPAPI, or on a Mac with a secret kept in the Keychain; owner-only file elsewhere
+def _mac_secret():
+    """A random secret kept in this user's login Keychain; made on first use."""
+    S = ctypes.CDLL("/System/Library/Frameworks/Security.framework/Security"); u, p = ctypes.c_uint32, ctypes.c_void_p; sv, ac = b"Lecture Miner", b"cloud keys"
+    S.SecKeychainFindGenericPassword.argtypes = [p, u, ctypes.c_char_p, u, ctypes.c_char_p, p, p, p]; S.SecKeychainAddGenericPassword.argtypes = [p, u, ctypes.c_char_p, u, ctypes.c_char_p, u, ctypes.c_char_p, p]; S.SecKeychainItemFreeContent.argtypes = [p, p]
+    n, d = u(), p(); r = S.SecKeychainFindGenericPassword(None, len(sv), sv, len(ac), ac, ctypes.byref(n), ctypes.byref(d), None)
+    if r == 0:
+        v = ctypes.string_at(d, n.value); S.SecKeychainItemFreeContent(None, d); return v
+    v = os.urandom(32).hex().encode()
+    if r != -25300 or S.SecKeychainAddGenericPassword(None, len(sv), sv, len(ac), ac, len(v), v, None): raise CloudError("The Mac's Keychain could not be used, so the key was not saved. Unlock the Keychain and try again.")
+    return v
+def _macbox(data, enc):
+    import hashlib, hmac
+    m = _mac_secret(); ek, hk = hashlib.sha256(b"enc" + m).digest(), hashlib.sha256(b"mac" + m).digest(); f = ctypes.CDLL("/usr/lib/libSystem.B.dylib").CCCrypt; p, z = ctypes.c_void_p, ctypes.c_size_t
+    f.argtypes = [ctypes.c_uint32] * 3 + [ctypes.c_char_p, z, ctypes.c_char_p, ctypes.c_char_p, z, p, z, p]
+    if enc: iv, body = os.urandom(16), data
+    else:
+        iv, body, tag = data[:16], data[16:-32], data[-32:]
+        if not hmac.compare_digest(tag, hmac.new(hk, iv + body, "sha256").digest()): raise CloudError("The saved key could not be read on this Mac. Add it again in Settings.")
+    out = ctypes.create_string_buffer(len(body) + 16); n = z()
+    if f(0 if enc else 1, 0, 1, ek, 32, iv, body, len(body), out, len(body) + 16, ctypes.byref(n)): raise CloudError("The Mac could not protect the key.")  # AES-256-CBC, PKCS7
+    b = out.raw[:n.value]; return iv + b + hmac.new(hk, iv + b, "sha256").digest() if enc else b
+def _box(data, enc): return _dpapi(data, enc) if sys.platform == "win32" else _macbox(data, enc) if sys.platform == "darwin" else data
 def _dpapi(data, enc):
     class B(ctypes.Structure): _fields_ = [("n", ctypes.c_uint32), ("p", ctypes.POINTER(ctypes.c_char))]
     buf = ctypes.create_string_buffer(data, len(data)); i = B(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))); o = B(); f = ctypes.windll.crypt32.CryptProtectData if enc else ctypes.windll.crypt32.CryptUnprotectData
@@ -19,7 +41,7 @@ def _all(root):
     except Exception: return {}
 def save_key(root, who, key):
     d = _all(root); key = key.strip()
-    if key: d[who] = base64.b64encode(_dpapi(key.encode(), True) if sys.platform == "win32" else key.encode()).decode()
+    if key: d[who] = base64.b64encode(_box(key.encode(), True)).decode()
     else: d.pop(who, None)
     fd = os.open(_file(root), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f: json.dump(d, f)
@@ -31,7 +53,7 @@ def has(root): return sorted(_all(root))
 def _key(root, who):
     k = _all(root).get(who)
     if not k: raise CloudError("Add your key first, in Settings.")
-    b = base64.b64decode(k); return (_dpapi(b, False) if sys.platform == "win32" else b).decode()
+    b = base64.b64decode(k); return _box(b, False).decode()
 def _call(root, who, path, body=None):
     key = _key(root, who); base = os.environ.get("LM_CLOUD_" + who.upper(), P[who]["base"]); h = {"Content-Type": "application/json", "User-Agent": "LectureMiner"}
     h.update({"claude": {"x-api-key": key, "anthropic-version": "2023-06-01"}, "openai": {"Authorization": "Bearer " + key}, "gemini": {"x-goog-api-key": key}}[who])
