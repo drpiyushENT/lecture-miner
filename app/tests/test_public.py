@@ -45,6 +45,25 @@ class Same(unittest.TestCase):
         f = s.flag(id, 0, "left", "right", "side or negative"); s.assertEqual(s.r("flag", {"id": id, "flag": f, "use": True})[1]["more"], 0)
 def id_(n=[0]): n[0] += 1; return n[0]
 
+class Listener(unittest.TestCase):
+    def test_parakeet_comes_in_checked_parts_and_resumes(s):
+        import hashlib, io, tempfile
+        from unittest.mock import patch
+        from miner import models as M
+        root = tempfile.mkdtemp(); fs = {"encoder.int8.onnx": b"e" * 3000, "tokens.txt": b"abc"}; asked = []
+        L = {"parakeet": dict(M.LISTENERS["parakeet"], url="http://x/", size=3003, parts={k: (len(v), hashlib.sha256(v).hexdigest()) for k, v in fs.items()})}
+        def get(url, h=None):
+            a = int(h["Range"][6:-1]) if h else 0; asked.append((url, a)); r = io.BytesIO(fs[url.split("/")[-1]][a:]); r.status = 206 if a else 200; return r
+        d = os.path.join(root, "models", "parakeet"); os.makedirs(d); open(os.path.join(d, "encoder.int8.onnx.part"), "wb").write(b"e" * 1000); seen = []
+        with patch.dict(os.environ), patch.object(M, "LISTENERS", L), patch.object(M, "_get", get):
+            os.environ.pop("LM_LISTENERS", None); M.get_listener(root, "parakeet", lambda a, b: seen.append((a, b)))
+            s.assertTrue(M.listener_ready(root, "parakeet")); s.assertEqual(asked[0], ("http://x/encoder.int8.onnx", 1000)); s.assertEqual(seen[-1], (3003, 3003)); s.assertEqual(open(os.path.join(d, "encoder.int8.onnx"), "rb").read(), fs["encoder.int8.onnx"])
+            os.remove(os.path.join(d, ".complete")); os.remove(os.path.join(d, "tokens.txt")); fs["tokens.txt"] = b"abX"  # swapped at the source: refused
+            with s.assertRaises(RuntimeError): M.get_listener(root, "parakeet")
+            s.assertFalse(M.listener_ready(root, "parakeet"))
+        for k, (n, h) in M.LISTENERS["parakeet"]["parts"].items(): s.assertEqual(len(h), 64)
+        s.assertEqual(sum(n for n, _ in M.LISTENERS["parakeet"]["parts"].values()), M.LISTENERS["parakeet"]["size"])
+
 class Private(unittest.TestCase):
     def test_no_usage_reports(s):
         import os, subprocess, sys, miner
