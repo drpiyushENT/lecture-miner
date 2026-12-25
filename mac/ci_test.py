@@ -28,7 +28,7 @@ need(it["status"] == "done", f"demo lecture ({it['dur']:.0f} s) finished in {tim
 need(awake, "the Mac was kept awake while working")
 need(subprocess.run(["pgrep", "-x", "caffeinate"], capture_output=True).returncode != 0, "and may sleep again afterwards")
 i = call("item?id=" + it["id"]); text = " ".join(z["text"] for z in i["segs"]); print("\nTRANSCRIPT\n" + text + "\n")
-for w in ("optic nerve", "carotid", "cribriform|ethmoid", "sinus"): need(re.search(w, text, re.I), "transcript has: " + w)
+for w in ("optic nerve", "ethmoid", "sphenoid sinus", "4 to 7", "olfactory fossa"): need(re.search(w, text, re.I), "transcript has: " + w)
 sl = [z for z in i["visuals"] if z["kind"] == "slide"]; need(len(sl) >= 3, f"{len(sl)} slides found"); print([z["title"] for z in sl])
 need(sum(len(z["text"]) for z in sl) > 80, "slide text was read"); need("Parakeet" in (i["checked"] or ""), f"second listener ran, agreement {i['agree']}%"); need(i["lec"], "structured notes written")
 for f in ("pdf", "html", "zip", "md"):
