@@ -1,10 +1,10 @@
 # Lecture Miner
 
-**Drop in any lecture video. Get the slides, notes and transcript.** On your own Windows laptop, free.
+**Drop in any lecture video. Get the slides, notes and transcript.** On your own Windows laptop or Mac, free.
 
 Made by a surgeon for medical lectures. It works on any video with clear English speech.
 
-### [Download for Windows](https://github.com/drpiyushENT/lecture-miner/releases/latest)
+### [Download for Windows](https://github.com/drpiyushENT/lecture-miner/releases/latest) · [Download for Mac](https://github.com/drpiyushENT/lecture-miner/releases/tag/mac-1.0)
 
 ![Notes made from a short ENT lecture](docs/notes.jpg)
 
@@ -19,12 +19,23 @@ Made by a surgeon for medical lectures. It works on any video with clear English
 
 ![The AI doubts a word in the transcript, so the app asks](docs/question.jpg)
 
-## Install
+## Install on Windows
 
 1. Open the [latest release](https://github.com/drpiyushENT/lecture-miner/releases/latest) and download `Lecture-Miner-Setup-….exe`.
 2. Open it. The first start downloads about 300 MB, then asks which speech engines and which AI you want.
 
 The installer is not signed, so Windows may warn you. If Windows or your hospital IT blocks it, leave it blocked.
+
+## Install on a Mac
+
+Needs an Apple chip (M1 or newer) and macOS 15 or newer. Intel Macs are not supported.
+
+1. Download [`Lecture-Miner-1.0-Mac.dmg`](https://github.com/drpiyushENT/lecture-miner/releases/download/mac-1.0/Lecture-Miner-1.0-Mac.dmg), open it, and drag Lecture Miner onto Applications.
+2. Open it. Your Mac will say it could not verify the app, because it is free and not registered with Apple. Press **Done**.
+3. Go to **System Settings > Privacy & Security**, scroll down, and press **Open Anyway**. You do this once. If a hospital or university manages your Mac and blocks it, leave it blocked.
+4. The first start downloads about 300 MB, then asks which speech engines and which AI you want.
+
+The Mac version is new. It has been tested on GitHub's Macs, not yet on anyone's own MacBook. [Tell us](https://github.com/drpiyushENT/lecture-miner/issues) how it goes.
 
 **More:** [User guide](docs/GUIDE.md) · [Privacy](PRIVACY.md) · [Helping out](CONTRIBUTING.md)
 
@@ -39,8 +50,8 @@ The installer is not signed, so Windows may warn you. If Windows or your hospita
 ## Source
 
 - `app/` is the whole program (Python and one HTML page). `app/README.md` has the notes for each version.
-- `installer/` is the small Windows installer (Go).
-- Every change is tested on a Windows computer at GitHub, which also builds the installer. See `.github/workflows/release.yml`.
+- `installer/` is the small Windows installer (Go). `mac/` is the small Mac app that starts the program (Swift).
+- Every change is tested on a Windows computer at GitHub, which also builds the installer, and on Macs with macOS 15 and 26. See `.github/workflows`.
 
 Licence: GNU GPL v3. Third-party parts are listed in `app/NOTICE.txt`.
 The pictures and the demo lecture were made for this project (original script and drawings, computer voice): CC BY 4.0, Dr Piyush.
