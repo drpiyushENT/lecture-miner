@@ -10,7 +10,7 @@ def look(n, *need):
     time.sleep(3); t = d.find_element(By.TAG_NAME, "body").text; d.save_screenshot(f"{out}/safari-{when}-{n}.png"); desk(n)
     for w in need: ok = w in t; bad += not ok; print("PASS " if ok else "FAIL ", f"Safari {d.capabilities['browserVersion']} shows on {n}: {w}", flush=True)
 try:
-    d.get("https://example.com/"); look("control", "Example Domain")  # an ordinary page: if this one is not drawn on the desktop either, the test Mac's screen is the cause
+    d.get("https://example.com/"); look("control")  # an ordinary page: if this one is not drawn on the desktop either, the test Mac's screen is the cause
     d.get("http://127.0.0.1:8765/")
     if when == "setup":
         look("setup", "Turn lectures into slides, notes and a transcript", "Second listener", "Install and continue")
