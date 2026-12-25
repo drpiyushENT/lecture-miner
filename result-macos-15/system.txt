@@ -1,0 +1,8 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Apple M1 (Virtual)
+7516192768
+3
+First start took 15 s
+Second start took 1 s; the library was still there

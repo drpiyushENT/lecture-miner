@@ -1,0 +1,105 @@
+---- 2026-12-25 17:13:58 +0000 Lecture Miner on macOS Version 15.8.3 (Build 24H241)
+  First start: installing the speech engine (about 300 MB). This happens once.
+
+Collecting openvino-genai==2026.5.1.0
+  Downloading openvino_genai-2026.5.1.0-2906-cp312-cp312-macosx_11_0_arm64.whl.metadata (27 kB)
+Collecting openvino==2026.5.1
+  Downloading openvino-2026.5.1-23908-cp312-cp312-macosx_11_0_arm64.whl.metadata (13 kB)
+Collecting openvino-tokenizers==2026.5.1.0
+  Downloading openvino_tokenizers-2026.5.1.0-py3-none-macosx_11_0_arm64.whl.metadata (29 kB)
+Collecting numpy<3,>=2
+  Downloading numpy-2.5.5-cp312-cp312-macosx_14_0_arm64.whl.metadata (6.6 kB)
+Collecting imageio-ffmpeg==0.8.2
+  Downloading imageio_ffmpeg-0.8.2-py3-none-macosx_12_0_arm64.whl.metadata (1.5 kB)
+Collecting sherpa-onnx==2.0.4
+  Downloading sherpa_onnx-2.0.4-cp312-cp312-macosx_11_0_arm64.whl.metadata (66 kB)
+Collecting rapidocr==3.10.1
+  Downloading rapidocr-3.10.1-py3-none-any.whl.metadata (1.4 kB)
+Collecting opencv-python-headless==5.1.0.95
+  Downloading opencv_python_headless-5.1.0.95-cp37-abi3-macosx_15_0_arm64.whl.metadata (20 kB)
+Collecting fpdf2<3,>=2.8
+  Downloading fpdf2-2.9.0-py3-none-any.whl.metadata (91 kB)
+Collecting openvino-telemetry>=2023.2.1 (from openvino==2026.5.1)
+  Downloading openvino_telemetry-2026.5.1-py3-none-any.whl.metadata (6.1 kB)
+Collecting sherpa-onnx-core==2.0.4 (from sherpa-onnx==2.0.4)
+  Downloading sherpa_onnx_core-2.0.4-py3-none-macosx_11_0_arm64.whl.metadata (517 bytes)
+Collecting pyclipper>=1.2.0 (from rapidocr==3.10.1)
+  Downloading pyclipper-1.4.0-cp312-cp312-macosx_10_13_universal2.whl.metadata (8.6 kB)
+Collecting six>=1.15.0 (from rapidocr==3.10.1)
+  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Collecting Shapely!=2.0.4,>=1.7.1 (from rapidocr==3.10.1)
+  Downloading shapely-2.2.0-cp312-cp312-macosx_11_0_arm64.whl.metadata (6.7 kB)
+Collecting PyYAML (from rapidocr==3.10.1)
+  Downloading pyyaml-6.0.5-cp312-cp312-macosx_11_0_arm64.whl.metadata (2.3 kB)
+Collecting Pillow (from rapidocr==3.10.1)
+  Downloading pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl.metadata (9.1 kB)
+Collecting tqdm (from rapidocr==3.10.1)
+  Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+Collecting omegaconf!=2.2.1 (from rapidocr==3.10.1)
+  Downloading omegaconf-2.4.0-py3-none-any.whl.metadata (4.9 kB)
+Collecting requests (from rapidocr==3.10.1)
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting colorlog (from rapidocr==3.10.1)
+  Downloading colorlog-6.12.0-py3-none-any.whl.metadata (11 kB)
+Collecting fonttools>=4.34.0 (from fpdf2<3,>=2.8)
+  Downloading fonttools-4.69.1-cp312-cp312-macosx_10_13_universal2.whl.metadata (147 kB)
+Collecting charset_normalizer<4,>=2 (from requests->rapidocr==3.10.1)
+  Downloading charset_normalizer-3.5.3-cp312-cp312-macosx_10_13_universal2.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests->rapidocr==3.10.1)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests->rapidocr==3.10.1)
+  Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting certifi>=2023.5.7 (from requests->rapidocr==3.10.1)
+  Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Downloading openvino_genai-2026.5.1.0-2906-cp312-cp312-macosx_11_0_arm64.whl (5.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 91.8 MB/s  0:00:00
+Downloading openvino_tokenizers-2026.5.1.0-py3-none-macosx_11_0_arm64.whl (1.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 80.4 MB/s  0:00:00
+Downloading openvino-2026.5.1-23908-cp312-cp312-macosx_11_0_arm64.whl (34.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 34.5/34.5 MB 152.9 MB/s  0:00:00
+Downloading imageio_ffmpeg-0.8.2-py3-none-macosx_12_0_arm64.whl (22.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 22.6/22.6 MB 172.1 MB/s  0:00:00
+Downloading sherpa_onnx-2.0.4-cp312-cp312-macosx_11_0_arm64.whl (2.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 132.3 MB/s  0:00:00
+Downloading rapidocr-3.10.1-py3-none-any.whl (27.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.3/27.3 MB 113.8 MB/s  0:00:00
+Downloading opencv_python_headless-5.1.0.95-cp37-abi3-macosx_15_0_arm64.whl (25.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 25.8/25.8 MB 119.5 MB/s  0:00:00
+Downloading sherpa_onnx_core-2.0.4-py3-none-macosx_11_0_arm64.whl (10.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 143.0 MB/s  0:00:00
+Downloading numpy-2.5.5-cp312-cp312-macosx_14_0_arm64.whl (5.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.5/5.5 MB 117.5 MB/s  0:00:00
+Downloading fpdf2-2.9.0-py3-none-any.whl (360 kB)
+Downloading fonttools-4.69.1-cp312-cp312-macosx_10_13_universal2.whl (3.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.8/3.8 MB 171.5 MB/s  0:00:00
+Downloading omegaconf-2.4.0-py3-none-any.whl (254 kB)
+Downloading openvino_telemetry-2026.5.1-py3-none-any.whl (28 kB)
+Downloading pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl (4.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 183.5 MB/s  0:00:00
+Downloading pyclipper-1.4.0-cp312-cp312-macosx_10_13_universal2.whl (265 kB)
+Downloading pyyaml-6.0.5-cp312-cp312-macosx_11_0_arm64.whl (180 kB)
+Downloading shapely-2.2.0-cp312-cp312-macosx_11_0_arm64.whl (1.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 76.9 MB/s  0:00:00
+Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Downloading colorlog-6.12.0-py3-none-any.whl (12 kB)
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp312-cp312-macosx_10_13_universal2.whl (388 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+Installing collected packages: sherpa-onnx-core, openvino-telemetry, urllib3, tqdm, six, sherpa-onnx, PyYAML, pyclipper, Pillow, numpy, imageio-ffmpeg, idna, fonttools, colorlog, charset_normalizer, certifi, Shapely, requests, openvino, opencv-python-headless, omegaconf, fpdf2, rapidocr, openvino-tokenizers, openvino-genai
+
+Successfully installed Pillow-13.0.0 PyYAML-6.0.5 Shapely-2.2.0 certifi-2026.11.20 charset_normalizer-3.5.3 colorlog-6.12.0 fonttools-4.69.1 fpdf2-2.9.0 idna-3.22 imageio-ffmpeg-0.8.2 numpy-2.5.5 omegaconf-2.4.0 opencv-python-headless-5.1.0.95 openvino-2026.5.1 openvino-genai-2026.5.1.0 openvino-telemetry-2026.5.1 openvino-tokenizers-2026.5.1.0 pyclipper-1.4.0 rapidocr-3.10.1 requests-2.34.2 sherpa-onnx-2.0.4 sherpa-onnx-core-2.0.4 six-1.17.0 tqdm-4.70.2 urllib3-2.8.1
+
+  Lecture Miner 1.0 is running at http://127.0.0.1:8765/
+  Library: /Users/runner/Lecture Miner Library
+  Keep this window open. Close it to stop; unfinished lectures resume next time.
+
+---- 2026-12-25 17:19:09 +0000 Lecture Miner on macOS Version 15.8.3 (Build 24H241)
+
+  Lecture Miner 1.0 is running at http://127.0.0.1:8765/
+  Library: /Users/runner/Lecture Miner Library
+  Keep this window open. Close it to stop; unfinished lectures resume next time.
+
+STOPPED: The program stopped (code 9). Your library is safe and unfinished lectures carry on where they left off.

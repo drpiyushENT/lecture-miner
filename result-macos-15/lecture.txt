@@ -1,0 +1,55 @@
+PASS  app answers, version 1.0, first-run setup is offered
+devices [['CPU', 'Apple M1 (Virtual)']]
+PASS  speech engines downloaded (24 s) {'state': 'done', 'key': 'parakeet'}
+added {'added': 1, 'already': 0}
+      1 s  Looking through the video
+      2 s  Looking through the video (0%)
+      3 s  Looking through the video (57%)
+      6 s  Reading slides and sorting footage (63%)
+      8 s  Reading slides and sorting footage (64%)
+     10 s  Reading slides and sorting footage (65%)
+     11 s  Reading slides and sorting footage (67%)
+     13 s  Reading slides and sorting footage (68%)
+     14 s  Reading slides and sorting footage (69%)
+     16 s  Reading slides and sorting footage (71%)
+     17 s  Reading slides and sorting footage (73%)
+     18 s  Reading slides and sorting footage (75%)
+     19 s  Reading slides and sorting footage (76%)
+     21 s  Reading slides and sorting footage (80%)
+     24 s  Reading slides and sorting footage (84%)
+     26 s  Reading slides and sorting footage (88%)
+     28 s  Reading slides and sorting footage (91%)
+     30 s  Reading slides and sorting footage (95%)
+     31 s  Reading slides and sorting footage (99%)
+     33 s  Starting the speech engine on CPU
+     39 s  Transcribing on CPU
+     93 s  NVIDIA Parakeet is cross-checking
+    102 s  Saving the organised folder
+PASS  demo lecture (126 s) finished in 103 s on CPU: 
+PASS  the Mac was kept awake while working
+PASS  and may sleep again afterwards
+
+TRANSCRIPT
+Before every sinus operation, read the scan yourself. This is a short lecture on four checks that protect the skull base, the orbit and the optic nerve. The drawings are diagrams and they are not to scale. Check one. How deep is the olfactory fossa? Look at the coronal scan and measure the height of the lateral lamellar. Chyros type 1 is 1 to 3 mm. Type 2 is 4 to 7 mm. Type 3 is 8 to 16 mm. The lateral lamellar is very thin bone. The deeper the fossa, the more of it is exposed to your instruments. Check 2. Compare the right side with the left side. The two sides are often not the same. A shallow foster on the right does not tell you the depth on the left. Measure both. Check 3. Find the anterior ethmoidal artery. On the coronal scan, look for a small beep on the medial wall of the orbit. That is where the artery leaves the orbit. Sometimes the artery hangs below the skull base in a mesentery and then it is easier to injure. If it is cut, it can retract into the orbit and bleed there. An orbital haematoma can threaten vision, so never grasp tissue blindly near the roof. Check 4. Look for an onode cell. This is a posterior ethmoid cell that extends above and lateral to the sphenoid sinus. The optic nerve can run in its wall and the bone over the nerve may be missing. So do not look for the sphenoid sinus by pushing upwards. It lies below and medial to the anodic cell. To recap, measure the depth. Compare both sides. Find the artery. Look for the anodic cell. If any check is unclear, do not start until you have read the scan again.
+
+PASS  transcript has: optic nerve
+PASS  transcript has: ethmoid
+PASS  transcript has: sphenoid sinus
+PASS  transcript has: 4 to 7
+PASS  transcript has: olfactory fossa
+PASS  7 slides found
+['Before sinus surgery', 'How deep is the olfactory fossa?', 'How deep is the olfactory fossa?', 'Compare the right with the left', 'Anterior ethmoidal artery', 'Look for an Onodi cell', 'Four checks, every time']
+PASS  slide text was read
+PASS  second listener ran, agreement 97%
+PASS  structured notes written
+PASS  pdf export, 629933 bytes
+PASS  html export, 541665 bytes
+PASS  zip export, 1487325 bytes
+PASS  srt export, 2327 bytes
+PASS  PDF is valid and uses the Mac's Arial
+PASS  clip with burned-in subtitles
+PASS  library search
+PASS  video plays in parts, as Safari requires
+PASS  folder opens in Finder
+
+0 problems

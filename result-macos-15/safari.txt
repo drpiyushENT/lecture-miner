@@ -1,0 +1,11 @@
+PASS  Safari 27.2 shows on setup: Turn lectures into slides, notes and a transcript
+PASS  Safari 27.2 shows on setup: Second listener
+PASS  Safari 27.2 shows on setup: Install and continue
+ticked: [True, True, False] size: [{'height': 17.59375, 'width': 17.59375}, {'height': 17.59375, 'width': 17.59375}, {'height': 17.59375, 'width': 17.59375}]
+PASS  Safari 27.2 shows on library: Before sinus surgery
+PASS  Safari 27.2 shows on lecture: Key points
+PASS  Safari 27.2 shows on lecture: Download
+video: [32.377708500666664, 1280, None]
+PASS  Safari plays the lecture video
+Downloads folder: ['Before sinus surgery - four checks demo - slides, notes, transcript.pdf']
+PASS  Safari saved the PDF

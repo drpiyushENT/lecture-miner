@@ -1,0 +1,10 @@
+Lecture Miner 1.0 self-test: PASS
+Tests run 114, failed 0, errors 0, skipped 0, 42 seconds
+When: 2026-12-25 17:24:31 +0000
+System: macOS-26.7.3-arm64-arm-64bit | arm64
+Python: 3.12.16 at /Users/runner/Library/Application Support/LectureMiner/env/bin/python
+Program folder: /Applications/Lecture Miner.app/Contents/Resources/app
+Program files fingerprint: e3981240e9496bcfd961862648aaee04c80de9d4e73bb4e1da35e80ae6b2503a
+Your lecture library was not opened.
+
+Full result saved to: /Users/runner/Library/Logs/Self-test result.txt
