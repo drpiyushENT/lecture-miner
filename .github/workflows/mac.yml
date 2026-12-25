@@ -50,7 +50,7 @@ jobs:
           S=$(date +%s); open -a "/Applications/Lecture Miner.app"; sleep 6; screencapture -x "$OUT/first-start.png" || true
           for i in $(seq 1 180); do curl -fs http://127.0.0.1:8765/api/state >/dev/null && break; sleep 4; done
           curl -fs http://127.0.0.1:8765/api/state >/dev/null || { cat "$HOME/Library/Logs/Lecture Miner.log"; exit 1; }
-          echo "First start took $(( $(date +%s) - S )) s" | tee -a "$OUT/system.txt"; sleep 8; screencapture -x "$OUT/running.png" || true
+          echo "First start took $(( $(date +%s) - S )) s" | tee -a "$OUT/system.txt"; sleep 5; screencapture -x "$OUT/running.png" || true; sleep 15; screencapture -x "$OUT/running-later.png" || true
       - name: Turn the demo lecture into notes
         run: python3 mac/ci_test.py 2>&1 | tee "$OUT/lecture.txt"; exit ${PIPESTATUS[0]}
       - name: Use the page in Safari's engine
@@ -58,7 +58,7 @@ jobs:
           python3 -m venv /tmp/pw; /tmp/pw/bin/pip -q install playwright; /tmp/pw/bin/playwright install webkit >/dev/null
           /tmp/pw/bin/python mac/ci_browser.py 2>&1 | tee "$OUT/browser.txt"; exit ${PIPESTATUS[0]}
       - name: Run the app's own tests with the engine it installed
-        if: success() || failure()
+        if: "!cancelled()"
         run: |
           cd "/Applications/Lecture Miner.app/Contents/Resources/app"
           "$HOME/Library/Application Support/LectureMiner/env/bin/python" -B -W ignore selftest.py | tee "$OUT/selftest.txt"; exit ${PIPESTATUS[0]}
@@ -87,7 +87,7 @@ jobs:
           path: result
   results:
     # On a trial branch, the evidence goes to a side branch so it can be looked at.
-    if: always() && startsWith(github.ref, 'refs/heads/mac-')
+    if: "!cancelled() && startsWith(github.ref, 'refs/heads/mac-')"
     needs: try
     runs-on: ubuntu-latest
     permissions:
